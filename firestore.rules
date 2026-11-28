@@ -1,33 +1,90 @@
 rules_version = '2';
 
 // قواعد حماية قاعدة بيانات مخيم آل ناشي
-// - ما أحد يقرأ أو يعدل أي شي إلا اللي دخل رمز المخيم الصحيح.
-// - الرمز محفوظ في secret/code (الحقل value) ولا أحد يقدر يقرأه من الموقع.
+//
+// - ما أحد يقرأ أو يكتب أي شي إلا عضو وافق عليه المدير.
+// - الدخول بحساب Google فقط.
+// - أول واحد يسجل دخول بعد الإعداد يصير "صاحب الموقع" (meta/owner) ولا يتغير بعدها.
+// - المدير (صاحب الموقع أو من يرقيه) هو اللي: يوافق على الأعضاء، يحذف، ويغيّر مبلغ القطة.
+// - كل كتابة لازم تحمل هوية كاتبها (by)، فما أحد يكتب باسم غيره.
+// - أي مسار ما هو مذكور هنا مقفول بالكامل.
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function joined() {
-      return request.auth != null
-        && exists(/databases/$(database)/documents/joined/$(request.auth.uid));
+    function signedIn() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
     }
+    function ownerDoc() { return /databases/$(database)/documents/meta/owner; }
+    function roleDoc(uid) { return /databases/$(database)/documents/roles/$(uid); }
+    function isOwner() {
+      return signedIn() && exists(ownerDoc()) && get(ownerDoc()).data.uid == request.auth.uid;
+    }
+    function isMember() {
+      return signedIn() && (isOwner() || exists(roleDoc(request.auth.uid)));
+    }
+    function isAdmin() {
+      return signedIn() && (isOwner()
+        || (exists(roleDoc(request.auth.uid)) && get(roleDoc(request.auth.uid)).data.role == 'admin'));
+    }
+    function d() { return request.resource.data; }
+    function str(f, max) { return !(f in d()) || (d()[f] is string && d()[f].size() <= max); }
+    function num(f) { return !(f in d()) || d()[f] == null || d()[f] is number; }
+    function stamped() { return d().by == request.auth.uid; }
+    function sane() {
+      return d().size() <= 20
+        && str('name', 80) && str('item', 80) && str('text', 600) && str('qty', 30)
+        && str('payer', 60) && str('bringer', 60) && str('cat', 30) && str('status', 10)
+        && num('amount') && num('createdAt') && num('paidAt') && num('doneAt') && num('pinnedAt');
+    }
+    function dataColl(c) { return c in ['members', 'needs', 'expenses', 'notes']; }
 
-    // كل جهاز يدخل الرمز الصحيح مرة وحدة
-    match /joined/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
-      allow create: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.code == get(/databases/$(database)/documents/secret/code).data.value;
+    // صاحب الموقع: ينكتب مرة وحدة فقط، من صاحبه
+    match /meta/owner {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && d().keys().hasOnly(['uid', 'name', 'email', 'at'])
+        && d().uid == request.auth.uid
+        && str('name', 80) && d().email == request.auth.token.email;
       allow update, delete: if false;
     }
 
-    // الرمز السري: ما ينقرأ ولا ينكتب من الموقع (تغيره من لوحة Firebase بس)
-    match /secret/{doc} {
-      allow read, write: if false;
+    // طلبات الانضمام: كل واحد يكتب طلبه هو بس، والمدير يقرأها ويحذفها
+    match /requests/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == uid
+        && d().keys().hasOnly(['name', 'email', 'at'])
+        && d().name is string && d().name.size() > 0 && d().name.size() <= 60
+        && d().email == request.auth.token.email;
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow update: if false;
     }
 
-    // بيانات المخيم
+    // الأعضاء وصلاحياتهم: المدير بس يضيف ويغيّر ويشيل
+    match /roles/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create, update: if isAdmin()
+        && d().keys().hasOnly(['role', 'name', 'email', 'at', 'by'])
+        && d().role in ['member', 'admin'] && stamped()
+        && (uid != request.auth.uid || isOwner());
+      allow delete: if isAdmin() && uid != request.auth.uid;
+    }
+
+    // إعدادات المخيم
+    match /config/settings {
+      allow read: if isMember();
+      allow write: if isAdmin() && stamped() && d().size() <= 10 && str('season', 120) && num('share');
+    }
+    match /config/options {
+      allow read: if isMember();
+      allow write: if isMember() && stamped() && d().size() <= 10;
+    }
+
+    // بيانات المخيم: القطة والاحتياجات والمصاريف والإعلانات
     match /{coll}/{id} {
-      allow read, write: if joined() && coll != 'joined' && coll != 'secret';
+      allow read: if dataColl(coll) && isMember();
+      allow create, update: if dataColl(coll) && isMember() && stamped() && sane();
+      allow delete: if dataColl(coll) && isAdmin();
     }
   }
 }

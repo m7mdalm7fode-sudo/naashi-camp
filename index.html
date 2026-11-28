@@ -286,7 +286,17 @@ section[data-view]:not([hidden]){animation:rise .3s var(--ease-out)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .backup{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .gate{position:fixed;inset:0;z-index:30;background:color-mix(in srgb,var(--bg) 92%,transparent);display:grid;place-items:center;padding:16px}
-.gate form{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;width:min(360px,100%);display:grid;gap:12px;text-align:center}
+.gate-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;width:min(380px,100%);display:grid;gap:12px;text-align:center;animation:rise .3s var(--ease-out)}
+.gate-card p{margin:0}
+.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.gbtn svg{width:18px;height:18px}
+.who{position:absolute;top:0;inset-inline-start:max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:8px;color:var(--band-fg);font-size:13px}
+.who button{background:transparent;border:1px solid var(--band-muted);color:var(--band-fg);border-radius:99px;padding:3px 10px;cursor:pointer;font-size:12px}
+.role-pill{font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px;background:var(--ember-soft);color:var(--ember)}
+.req{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px;border-radius:8px;background:var(--sunk)}
+.req .who-txt{flex:1 1 160px;min-width:0;overflow-wrap:anywhere}
+.req .who-txt small{display:block;color:var(--muted);font-size:12px}
+.tabs a .count.alert{background:var(--warn);color:#FFFFFF}
 .gate img{width:120px;margin:0 auto}
 .gate h2{font-size:22px}
 .gate .err{color:var(--warn);font-size:14px;min-height:1.4em}
@@ -301,6 +311,7 @@ footer{padding-block:0 40px}
     <span id="themeLabel">الوضع الليلي</span>
     <span class="sw" aria-hidden="true"><span class="sw-knob" id="swKnob"><svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></svg></span></span>
   </button>
+  <div class="who" id="who" hidden><span id="whoName"></span><span class="role-pill" id="whoRole" hidden>مدير</span><button type="button" id="signOutBtn">خروج</button></div>
   <div class="wrap">
     <img class="logo" src="logo.png" alt="شعار مخيم آل ناشي" width="520" height="476">
     <div class="hero-text">
@@ -352,6 +363,7 @@ footer{padding-block:0 40px}
     <a href="#needs" data-tab="needs">الاحتياجات<span class="count num" id="cNeeds">0</span></a>
     <a href="#expenses" data-tab="expenses">المصاريف<span class="count num" id="cExp">0</span></a>
     <a href="#notes" data-tab="notes">الإعلانات<span class="count num" id="cNotes">0</span></a>
+    <a href="#people" data-tab="people" id="peopleTab" hidden>الأعضاء<span class="count num" id="cReq">0</span></a>
     <span class="tab-ind" id="tabInd" aria-hidden="true"></span>
   </nav>
 
@@ -457,6 +469,18 @@ footer{padding-block:0 40px}
       </div>
       <div id="notesList" class="list"></div>
     </section>
+
+    <!-- الأعضاء (للمدير فقط) -->
+    <section data-view="people" hidden>
+      <div class="panel">
+        <div class="panel-h"><h2>طلبات الانضمام</h2><span class="hint">ما أحد يدخل الموقع إلا اللي توافق عليه</span></div>
+        <div class="list" id="reqList"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><h2>أعضاء الموقع</h2><span class="hint">المدير يقدر يحذف ويغيّر مبلغ القطة ويوافق على الأعضاء</span></div>
+        <div class="list" id="roleList"></div>
+      </div>
+    </section>
   </main>
 </div>
 <footer class="wrap">
@@ -471,16 +495,7 @@ footer{padding-block:0 40px}
     </div>
   </div>
 </footer>
-<div class="gate" id="gate" hidden>
-  <form id="gateForm" autocomplete="off">
-    <img src="logo.png" alt="">
-    <h2>رمز المخيم</h2>
-    <p class="hint" style="margin:0">اكتب الرمز اللي في قروب المخيم. تكتبه مرة وحدة بس على هذا الجهاز.</p>
-    <input id="gateCode" class="field" type="password" required maxlength="80" aria-label="رمز المخيم" placeholder="الرمز">
-    <button class="btn primary" type="submit" id="gateBtn">دخول</button>
-    <div class="err" id="gateErr" role="alert"></div>
-  </form>
-</div>
+<div class="gate" id="gate" hidden><div class="gate-card" id="gateCard" role="dialog" aria-modal="true" aria-labelledby="gateTitle"></div></div>
 <div class="toast" id="toast" hidden></div>
 <datalist id="dlPeople"></datalist><datalist id="dlNeeds"></datalist><datalist id="dlExp"></datalist>
 
@@ -495,7 +510,7 @@ footer{padding-block:0 40px}
     ["أكياس زبالة","","نظافة"],["مناديل","","نظافة"],["صابون ومعقم","","نظافة"],
     ["شبكة طائرة / كورة","","ترفيه"],["شنطة إسعافات أولية","","أخرى"]
   ];
-  const state = {members:[],needs:[],expenses:[],notes:[],settings:{},options:{},canWrite:true,needFilter:"needed"};
+  const state = {members:[],needs:[],expenses:[],notes:[],settings:{},options:{},canWrite:true,canDelete:true,isAdmin:true,shared:false,requests:[],roles:[],owner:null,me:null,needFilter:"needed"};
   let db = null;
   const $ = id => document.getElementById(id);
   const fmt = n => (Math.round((+n||0)*100)/100).toLocaleString("en-US");
@@ -527,6 +542,7 @@ footer{padding-block:0 40px}
     if(!db){ toast("الحفظ غير متاح حالياً"); return; }
     try { await fn(); if(okMsg) toast(okMsg); }
     catch(e){
+      if(e && e.code==="permission-denied"){ toast("ما عندك صلاحية لهذا الإجراء"); return; }
       if(e && e.code==="invalid_argument"){ state.canWrite=false; applyWriteState(); toast("ما عندك صلاحية تعديل، اطلب من صاحب الصفحة يعطيك صلاحية مساهم"); }
       else if(e && e.code==="quota_exceeded") toast("امتلأت مساحة التخزين، احذف عناصر قديمة");
       else toast("ما انحفظ التعديل، حاول مرة ثانية");
@@ -626,7 +642,7 @@ footer{padding-block:0 40px}
         write(()=>db.doc("members/"+m.id).update({paid:true,amount:v,paidAt:Date.now()}), `${m.name} قطّ ${fmt(v)} ريال`);
       }},"قطّ");
       payBtn.disabled = amt.disabled = !state.canWrite;
-      ul.append(el("li",{class:"item unpaid"+fresh("u"+m.id)}, el("span",{class:"name"},m.name), el("span",{class:"pay-inline"},amt,payBtn), state.canWrite?delBtn(()=>write(()=>db.doc("members/"+m.id).delete(),"انحذف")):null));
+      ul.append(el("li",{class:"item unpaid"+fresh("u"+m.id)}, el("span",{class:"name"},m.name), el("span",{class:"pay-inline"},amt,payBtn), state.canDelete?delBtn(()=>write(()=>db.doc("members/"+m.id).delete(),"انحذف")):null));
     }
     if(!paid.length) pl.append(el("li",{class:"empty"},"ما أحد قطّ للحين"));
     for(const m of paid){
@@ -667,7 +683,7 @@ footer{padding-block:0 40px}
         const br = el("input",{class:"bringer",type:"text",placeholder:"مين بيجيبه؟","aria-label":"مين بيجيب "+n.name,maxlength:"40",list:"dlPeople"});
         br.value = n.bringer||""; br.disabled = !state.canWrite;
         br.addEventListener("change",()=>{ const v=br.value.trim(); if(v!==(n.bringer||"")){ write(()=>db.doc("needs/"+n.id).update({bringer:v}),"انحفظ"); remember("people",v); } });
-        list.append(el("li",{class:"item"+(done?" done":"")+fresh("n"+n.id)+(done?recent("d"+n.id+":"+(n.doneAt||""), " just-done"):"")}, cb, el("span",{class:"name"},n.name), n.qty?el("span",{class:"pill ember"},n.qty):null, br, state.canWrite?delBtn(()=>write(()=>db.doc("needs/"+n.id).delete(),"انحذف")):null));
+        list.append(el("li",{class:"item"+(done?" done":"")+fresh("n"+n.id)+(done?recent("d"+n.id+":"+(n.doneAt||""), " just-done"):"")}, cb, el("span",{class:"name"},n.name), n.qty?el("span",{class:"pill ember"},n.qty):null, br, state.canDelete?delBtn(()=>write(()=>db.doc("needs/"+n.id).delete(),"انحذف")):null));
       }
       nl.append(list);
     }
@@ -677,7 +693,7 @@ footer{padding-block:0 40px}
     const exps = [...state.expenses].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
     if(!exps.length) eb.append(el("tr",null, el("td",{colspan:"5",class:"hint",style:"text-align:center;padding:18px"},"ما فيه مصاريف مسجلة")));
     for(const x of exps){
-      eb.append(el("tr",{class:fresh("e"+x.id).trim()}, el("td",{class:"num"},dateStr(x.createdAt)), el("td",null,x.item), el("td",null,x.payer||"—"), el("td",{class:"amt num"},fmt(x.amount)), el("td",null, state.canWrite?delBtn(()=>write(()=>db.doc("expenses/"+x.id).delete(),"انحذف")):null)));
+      eb.append(el("tr",{class:fresh("e"+x.id).trim()}, el("td",{class:"num"},dateStr(x.createdAt)), el("td",null,x.item), el("td",null,x.payer||"—"), el("td",{class:"amt num"},fmt(x.amount)), el("td",null, state.canDelete?delBtn(()=>write(()=>db.doc("expenses/"+x.id).delete(),"انحذف")):null)));
     }
     $("expTotal").textContent = fmt(spent);
 
@@ -690,16 +706,17 @@ footer{padding-block:0 40px}
       pin.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>';
       pin.disabled=!state.canWrite;
       nt.append(el("div",{class:"note"+(n.pinned?" pinned":"")+fresh("t"+n.id)+(n.pinned?recent("pin"+n.id+":"+(n.pinnedAt||""), " just-pinned"):"")}, el("p",null,n.text),
-        el("div",{class:"foot"}, el("span",{class:"num"},(n.pinned?"📌 ":"")+dateStr(n.createdAt)), el("span",null,pin, state.canWrite?delBtn(()=>write(()=>db.doc("notes/"+n.id).delete(),"انحذف")):null))));
+        el("div",{class:"foot"}, el("span",{class:"num"},(n.pinned?"📌 ":"")+dateStr(n.createdAt)), el("span",null,pin, state.canDelete?delBtn(()=>write(()=>db.doc("notes/"+n.id).delete(),"انحذف")):null))));
     }
   }
 
   function render(){ renderMain(); renderOptions(); }
 
   /* ---------- tabs ---------- */
-  const TABS=["qatta","needs","expenses","notes"];
+  const TABS=["qatta","needs","expenses","notes","people"];
   function showTab(){
-    const t = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "qatta";
+    let t = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "qatta";
+    if(t==="people" && !(state.shared && state.isAdmin)) t = "qatta";
     document.querySelectorAll("[data-view]").forEach(s=>s.hidden = s.dataset.view!==t);
     document.querySelectorAll("[data-tab]").forEach(a=>a.toggleAttribute("aria-current",a.dataset.tab===t) || a.dataset.tab===t && a.setAttribute("aria-current","page"));
     moveTabInd(t);
@@ -894,36 +911,154 @@ footer{padding-block:0 40px}
   // Filled in config.js. When empty, the site keeps everything in this browser.
   const FB_VER = "10.12.2";
   function loadScript(src){ return new Promise((ok,bad)=>{ const t=document.createElement("script"); t.src=src; t.onload=ok; t.onerror=bad; document.head.append(t); }); }
+  // Every write carries the writer's id; the security rules refuse writes without it.
+  function stampDB(fs, uid){
+    const stamp = d => ({...d, by: uid});
+    const wrapDoc = r => ({ id:r.id, path:r.path, get:()=>r.get(), set:d=>r.set(stamp(d)), update:d=>r.update(stamp(d)), delete:()=>r.delete(), onSnapshot:(a,b)=>r.onSnapshot(a,b) });
+    return {
+      doc: p => wrapDoc(fs.doc(p)),
+      collection: k => { const c = fs.collection(k); return { add: d => c.add(stamp(d)).then(wrapDoc), doc: id => wrapDoc(id ? c.doc(id) : c.doc()), onSnapshot:(a,b)=>c.onSnapshot(a,b) }; }
+    };
+  }
+  const GOOGLE_ICON = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.3-.4-3.5z"/></svg>';
+  function gate(build){
+    const card = $("gateCard");
+    card.replaceChildren(el("img",{src:"logo.png",alt:""}), ...build());
+    $("gate").hidden = false;
+    const f = card.querySelector("input,button"); if(f) f.focus();
+  }
+  const gateErr = () => el("div",{class:"err",role:"alert"});
   async function connectFirebase(cfg){
     setStatus("جاري الاتصال بقاعدة بيانات المخيم…");
+    let auth, fs;
     try {
       for(const m of ["app","auth","firestore"]) await loadScript(`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-${m}-compat.js`);
       firebase.initializeApp(cfg);
-      const auth = firebase.auth(), fs = firebase.firestore();
-      const cred = auth.currentUser || (await new Promise(r=>{ const u=auth.onAuthStateChanged(x=>{u(); r(x);}); })) || (await auth.signInAnonymously()).user;
-      const uid = cred.uid;
-      const joinedRef = fs.doc("joined/"+uid);
-      let ok = false;
-      try { ok = (await joinedRef.get()).exists; } catch(e){ ok = false; }
-      if(!ok){
-        setStatus("");
-        await new Promise(resolve=>{
-          $("gate").hidden = false; $("gateCode").focus();
-          $("gateForm").onsubmit = async e=>{
-            e.preventDefault(); $("gateErr").textContent=""; $("gateBtn").disabled=true;
-            try { await joinedRef.set({code:$("gateCode").value.trim(), at:Date.now()}); $("gate").hidden=true; resolve(); }
-            catch(err){ $("gateErr").textContent = "الرمز غلط، تأكد منه وجرب مرة ثانية"; }
-            $("gateBtn").disabled=false;
-          };
-        });
-      }
-      $("backupHint").textContent = "البيانات محفوظة أونلاين ومشتركة بين أعضاء المخيم. تقدر تنزل نسخة احتياطية منها بأي وقت.";
-      $("importLabel").hidden = true;
-      return fs;
+      auth = firebase.auth(); fs = firebase.firestore();
+      await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+      try { await auth.getRedirectResult(); } catch(e){}
     } catch(e){
       setStatus("ما قدرنا نتصل بقاعدة بيانات المخيم. تأكد من الإنترنت وحدّث الصفحة.");
       return null;
     }
+    $("signOutBtn").onclick = async()=>{ await auth.signOut(); location.reload(); };
+
+    // 1) signed in with Google?
+    let user = await new Promise(r=>{ const u=auth.onAuthStateChanged(x=>{u(); r(x);}); });
+    if(!user){
+      setStatus("");
+      user = await new Promise(resolve=>{
+        const err = gateErr();
+        const btn = el("button",{class:"btn primary gbtn",type:"button"});
+        btn.innerHTML = GOOGLE_ICON; btn.append(el("span",null,"الدخول بحساب Google"));
+        btn.onclick = async()=>{
+          err.textContent = ""; btn.disabled = true;
+          const provider = new firebase.auth.GoogleAuthProvider(); provider.setCustomParameters({prompt:"select_account"});
+          try { resolve((await auth.signInWithPopup(provider)).user); }
+          catch(e){
+            if(e && (e.code==="auth/popup-blocked" || e.code==="auth/operation-not-supported-in-this-environment")) { await auth.signInWithRedirect(provider); return; }
+            err.textContent = e && e.code==="auth/unauthorized-domain" ? "الموقع غير مضاف في إعدادات Firebase (Authorized domains)." : "ما تم تسجيل الدخول، جرب مرة ثانية.";
+            btn.disabled = false;
+          }
+        };
+        gate(()=>[el("h2",{id:"gateTitle"},"مخيم آل ناشي"), el("p",{class:"hint"},"الموقع خاص بأعضاء المخيم. سجّل دخولك بحساب Google، وإذا كنت جديد يوصل طلبك للمدير."), btn, err]);
+      });
+    }
+    const uid = user.uid;
+    state.me = {uid, name: user.displayName || "", email: user.email || ""};
+    $("who").hidden = false; $("whoName").textContent = user.displayName || user.email || "";
+
+    // 2) who is the owner, and what is my role?
+    const read = async ref => { try { return await ref.get(); } catch(e){ return null; } };
+    let ownerSnap = await read(fs.doc("meta/owner"));
+    if(ownerSnap === null){ setStatus("ما قدرنا نقرأ إعدادات المخيم. تأكد من إعداد قواعد الحماية."); return null; }
+    if(!ownerSnap.exists){
+      setStatus("");
+      await new Promise(resolve=>{
+        const err = gateErr();
+        const btn = el("button",{class:"btn primary",type:"button"},"أنا صاحب الموقع، خلني المدير");
+        btn.onclick = async()=>{ btn.disabled = true;
+          try { await fs.doc("meta/owner").set({uid, name: state.me.name.slice(0,60), email: state.me.email, at: Date.now()}); resolve(); }
+          catch(e){ err.textContent = "ما تم، يمكن أحد سبقك وصار هو المدير."; btn.disabled = false; } };
+        gate(()=>[el("h2",{id:"gateTitle"},"أول دخول"), el("p",{class:"hint"},"ما فيه مدير للموقع للحين. إذا أنت صاحب الموقع اضغط تحت، وبعدها أنت اللي توافق على الأعضاء."), btn, err]);
+      });
+      ownerSnap = await read(fs.doc("meta/owner"));
+    }
+    state.owner = ownerSnap && ownerSnap.exists ? ownerSnap.data() : null;
+    const isOwner = !!state.owner && state.owner.uid === uid;
+    let roleSnap = isOwner ? null : await read(fs.doc("roles/"+uid));
+    if(!isOwner && !(roleSnap && roleSnap.exists)){
+      // 3) not a member yet: send a join request, then wait for approval
+      setStatus("");
+      const reqRef = fs.doc("requests/"+uid);
+      const reqSnap = await read(reqRef);
+      const waiting = () => gate(()=>[el("h2",{id:"gateTitle"},"طلبك عند المدير"), el("p",{class:"hint"},"أول ما يوافق المدير بتدخل تلقائي، خل الصفحة مفتوحة أو ارجع لها بعدين."), el("button",{class:"btn",type:"button",onclick:async()=>{ await auth.signOut(); location.reload(); }},"الدخول بحساب ثاني")]);
+      if(reqSnap && reqSnap.exists) waiting();
+      else {
+        const err = gateErr();
+        const name = el("input",{class:"field",type:"text",maxlength:"60",required:true,"aria-label":"اسمك",placeholder:"اسمك مثل ما يعرفونك في المخيم"});
+        name.value = state.me.name.slice(0,60);
+        const send = el("button",{class:"btn primary",type:"submit"},"إرسال طلب الانضمام");
+        const form = el("form",{style:"display:grid;gap:10px"}, name, send, err);
+        form.addEventListener("submit", async e=>{ e.preventDefault(); const n=name.value.trim(); if(!n) return; send.disabled = true;
+          try { await reqRef.set({name:n, email:state.me.email, at:Date.now()}); waiting(); }
+          catch(e2){ err.textContent = "ما انرسل الطلب، جرب مرة ثانية."; send.disabled = false; } });
+        gate(()=>[el("h2",{id:"gateTitle"},"طلب انضمام"), el("p",{class:"hint"},"حسابك جديد على الموقع. اكتب اسمك ويوصل طلبك لمدير المخيم."), form]);
+      }
+      roleSnap = await new Promise(resolve=>{ const u = fs.doc("roles/"+uid).onSnapshot(x=>{ if(x.exists){ u(); resolve(x); } }, ()=>{}); });
+    }
+    $("gate").hidden = true;
+    const role = isOwner ? "owner" : roleSnap.data().role;
+    state.shared = true;
+    state.isAdmin = role==="owner" || role==="admin";
+    state.canDelete = state.isAdmin;
+    $("whoRole").hidden = !state.isAdmin; $("whoRole").textContent = role==="owner" ? "صاحب الموقع" : "مدير";
+    if(!state.isAdmin){ $("share").disabled = true; $("season").disabled = true; $("share").title = "المدير بس يغيّر مبلغ القطة"; }
+    if(state.isAdmin){
+      $("peopleTab").hidden = false;
+      fs.collection("requests").onSnapshot(q=>{ state.requests = q.docs.map(d=>({id:d.id,...d.data()})); renderPeople(); }, ()=>{});
+      fs.collection("roles").onSnapshot(q=>{ state.roles = q.docs.map(d=>({id:d.id,...d.data()})); renderPeople(); }, ()=>{});
+    }
+    showTab();
+    $("backupHint").textContent = "البيانات محفوظة أونلاين ومشتركة بين أعضاء المخيم. تقدر تنزل نسخة احتياطية منها بأي وقت.";
+    $("importLabel").hidden = true;
+    return stampDB(fs, uid);
+
+    function renderPeople(){
+      const c = $("cReq"); c.textContent = state.requests.length; c.classList.toggle("alert", state.requests.length>0);
+      const rl = $("reqList"); rl.replaceChildren();
+      if(!state.requests.length) rl.append(el("div",{class:"empty"},"ما فيه طلبات جديدة. أرسل رابط الموقع للعيال، وطلباتهم تطلع هنا."));
+      for(const r of [...state.requests].sort((a,b)=>(a.at||0)-(b.at||0))){
+        const approve = role => async()=>{ try {
+            await fs.doc("roles/"+r.id).set({role, name:(r.name||"").slice(0,60), email:r.email||"", at:Date.now(), by:uid});
+            await fs.doc("requests/"+r.id).delete(); toast("انقبل "+(r.name||""));
+          } catch(e){ toast("ما تم، تأكد من صلاحياتك"); } };
+        const reject = delBtnText("رفض", async()=>{ try { await fs.doc("requests/"+r.id).delete(); toast("انرفض الطلب"); } catch(e){ toast("ما تم"); } });
+        rl.append(el("div",{class:"req"+fresh("rq"+r.id)},
+          el("div",{class:"who-txt"}, el("strong",null,r.name||"بدون اسم"), el("small",null,r.email||"")),
+          el("button",{class:"btn sm primary",type:"button",onclick:approve("member")},"قبول كعضو"),
+          el("button",{class:"btn sm",type:"button",onclick:approve("admin")},"قبول كمدير"),
+          reject));
+      }
+      const ol = $("roleList"); ol.replaceChildren();
+      if(state.owner) ol.append(el("div",{class:"req"}, el("div",{class:"who-txt"}, el("strong",null,state.owner.name||"صاحب الموقع"), el("small",null,state.owner.email||"")), el("span",{class:"role-pill"},"صاحب الموقع")));
+      const roles = [...state.roles].sort((a,b)=>(a.name||"").localeCompare(b.name||"","ar"));
+      if(!roles.length) ol.append(el("div",{class:"empty"},"ما فيه أعضاء غيرك للحين."));
+      for(const r of roles){
+        const isMe = r.id===uid;
+        const toggle = el("button",{class:"btn sm",type:"button",onclick:async()=>{ try { await fs.doc("roles/"+r.id).update({role: r.role==="admin"?"member":"admin", by:uid}); } catch(e){ toast("ما تم"); } }}, r.role==="admin" ? "خله عضو" : "خله مدير");
+        toggle.disabled = isMe && role!=="owner";
+        const remove = isMe ? null : delBtnText("إزالة", async()=>{ try { await fs.doc("roles/"+r.id).delete(); toast("انشال "+(r.name||"")+" من الموقع"); } catch(e){ toast("ما تم"); } });
+        ol.append(el("div",{class:"req"}, el("div",{class:"who-txt"}, el("strong",null,(r.name||"")+(isMe?" (أنت)":"")), el("small",null,r.email||"")),
+          el("span",{class:"role-pill"}, r.role==="admin"?"مدير":"عضو"), toggle, remove));
+      }
+    }
+  }
+  // two-step button with custom label
+  function delBtnText(label, onConfirm){
+    const b = el("button",{class:"btn sm",type:"button"},label); let armed=false, t;
+    b.addEventListener("click",()=>{ if(!armed){ armed=true; b.textContent="متأكد؟"; b.classList.add("danger"); t=setTimeout(()=>{armed=false;b.textContent=label;b.classList.remove("danger");},3000); } else { clearTimeout(t); onConfirm(); } });
+    return b;
   }
 
   /* ---------- start ---------- */

@@ -34,7 +34,7 @@ service cloud.firestore {
     function sane() {
       return d().size() <= 20
         && str('name', 80) && str('item', 80) && str('text', 600) && str('qty', 30)
-        && str('payer', 60) && str('bringer', 60) && str('cat', 30) && str('status', 10)
+        && str('payer', 60) && str('bringer', 60) && str('cat', 30) && str('status', 10) && str('father', 30)
         && num('amount') && num('createdAt') && num('paidAt') && num('doneAt') && num('pinnedAt');
     }
     function dataColl(c) { return c in ['members', 'needs', 'expenses', 'notes']; }

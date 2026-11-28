@@ -17,6 +17,7 @@
   --accent:#7A3F17; --accent-fg:#FFFFFF; --accent-soft:#F1E2D3;
   --ember:#C9761A; --ember-soft:#F6E7D2;
   --ok:#237A4B; --ok-soft:#DDF0E3; --warn:#A8461F; --warn-soft:#F7E1D7;
+  --b0:#B45309; --b1:#1D6FA5; --b2:#2F7D4E; --b3:#8A3FA0;
   --band:#EFE2CF; --band-fg:#2A1B10; --band-muted:#7A6450; --star:transparent; --dune:rgba(160,90,30,.18);
   --display:"Reem Kufi","IBM Plex Sans Arabic",system-ui,sans-serif;
   --body:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;
@@ -28,6 +29,7 @@
   --accent:#E3A55A; --accent-fg:#1A110A; --accent-soft:#3B2716;
   --ember:#E9A24C; --ember-soft:#3A2A16;
   --ok:#5CC88B; --ok-soft:#173526; --warn:#EE8A62; --warn-soft:#3D2018;
+  --b0:#F0A54A; --b1:#62AEE6; --b2:#6CC892; --b3:#CB8BE0;
   --band:#0D0906; --band-fg:#F5EBDD; --band-muted:#B39A80; --star:#F3E7C9; --dune:rgba(201,118,26,.16);
   color-scheme:dark}}
 :root[data-theme="dark"]{
@@ -36,6 +38,7 @@
   --accent:#E3A55A; --accent-fg:#1A110A; --accent-soft:#3B2716;
   --ember:#E9A24C; --ember-soft:#3A2A16;
   --ok:#5CC88B; --ok-soft:#173526; --warn:#EE8A62; --warn-soft:#3D2018;
+  --b0:#F0A54A; --b1:#62AEE6; --b2:#6CC892; --b3:#CB8BE0;
   --band:#0D0906; --band-fg:#F5EBDD; --band-muted:#B39A80; --star:#F3E7C9; --dune:rgba(201,118,26,.16);
   color-scheme:dark}
 
@@ -111,6 +114,33 @@ section[data-view]{display:grid;gap:18px}
 .share-set{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .share-set label{font-weight:600}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+/* family branches: each uncle and his sons share a colour */
+.branches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:820px){.branches{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bcard{background:var(--surface);border:1px solid color-mix(in srgb,var(--bc) 45%,var(--line));border-radius:var(--r);padding:12px 14px;display:grid;gap:6px;min-width:0;position:relative;overflow:hidden}
+.bcard::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 100% 0%,color-mix(in srgb,var(--bc) 16%,transparent),transparent 70%);pointer-events:none}
+.bcard > *{position:relative}
+.bcard .bname{display:flex;align-items:center;gap:6px;font-family:var(--display);font-size:18px;font-weight:700;color:var(--bc)}
+.bcard .bname svg{width:18px;height:18px;flex:none}
+.bcard .bstat{font-size:13px;color:var(--muted)}
+.bcard .bsum{font-weight:700;font-size:15px}
+.bcard .bbar{height:5px;border-radius:99px;background:var(--sunk);overflow:hidden}
+.bcard .bbar i{display:block;height:100%;background:var(--bc);border-radius:99px;transition:width .6s var(--ease-out)}
+.bcard .kids{display:flex;flex-wrap:wrap;gap:4px}
+.bcard .kid{font-size:12px;border-radius:99px;padding:0 7px;background:color-mix(in srgb,var(--bc) 12%,transparent);color:var(--fg)}
+.bcard .kid.paid::after{content:" ✓";color:var(--ok);font-weight:700}
+.branch{font-size:12px;font-weight:700;border-radius:99px;padding:1px 9px;color:var(--bc);background:color-mix(in srgb,var(--bc) 13%,transparent);border:1px solid color-mix(in srgb,var(--bc) 35%,transparent);white-space:nowrap}
+select.branch{appearance:none;-webkit-appearance:none;cursor:pointer;font-family:var(--body);max-width:130px}
+select.branch:disabled{cursor:default;opacity:1}
+.branch.none{--bc:var(--muted);font-weight:500}
+.grp{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--bc);margin-top:6px;padding-inline-start:2px}
+.grp::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--bc)}
+.grp.others{--bc:var(--muted)}
+.item.elder{background:color-mix(in srgb,var(--bc) 13%,var(--sunk));border-top:1px solid color-mix(in srgb,var(--bc) 40%,transparent);border-bottom:1px solid color-mix(in srgb,var(--bc) 40%,transparent);border-inline-end:1px solid color-mix(in srgb,var(--bc) 40%,transparent)}
+.item.elder .name{display:flex;align-items:center;gap:6px;color:var(--bc);font-family:var(--display);font-size:16px}
+.item.elder .name svg{width:17px;height:17px;flex:none}
+.item.kid{margin-inline-start:16px;position:relative}
+.item.kid::before{content:"";position:absolute;inset-inline-start:-11px;top:-6px;width:8px;height:calc(50% + 6px);border-inline-start:2px solid color-mix(in srgb,var(--bc) 45%,transparent);border-bottom:2px solid color-mix(in srgb,var(--bc) 45%,transparent);border-end-start-radius:6px}
 @media (max-width:720px){.cols{grid-template-columns:1fr}}
 .col-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .col-h h3{font-size:17px}
@@ -387,6 +417,7 @@ footer{padding-block:0 40px}
         </div>
         <form id="addMember" class="row" autocomplete="off">
           <input id="memberName" class="field" type="text" placeholder="اسم الشخص" required maxlength="60" list="dlPeople">
+          <select id="memberFather" class="field sm" aria-label="ابن مين؟"></select>
           <button class="btn primary" type="submit">إضافة</button>
         </form>
         <div class="saved" id="savedNames" hidden></div>
@@ -395,6 +426,8 @@ footer{padding-block:0 40px}
           <div class="hint">انسخ النص وأرسله في قروب الواتساب.</div>
         </div>
       </div>
+
+      <div class="branches" id="branches" aria-label="فروع العائلة"></div>
 
       <div class="cols">
         <div class="panel">
@@ -510,6 +543,57 @@ footer{padding-block:0 40px}
     ["أكياس زبالة","","نظافة"],["مناديل","","نظافة"],["صابون ومعقم","","نظافة"],
     ["شبكة طائرة / كورة","","ترفيه"],["شنطة إسعافات أولية","","أخرى"]
   ];
+  // the uncles: each heads a family branch, and his sons are linked to him
+  const ELDERS = ["فلاح","حسن","ناصر","زيد"];
+  const CROWN = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z"/></svg>';
+  const bc = i => `--bc:var(--b${i})`;
+  const elderOf = name => { const n = (name||"").replace(/^(عمي|العم|عم)\s+/,"").trim(); return ELDERS.indexOf(n); };
+  const branchOf = m => { const e = elderOf(m.name); if(e>=0) return e; return ELDERS.indexOf(m.father||""); };
+  const isElder = m => elderOf(m.name)>=0;
+  const shownName = m => isElder(m) ? "العم "+ELDERS[elderOf(m.name)] : m.name;
+  function crownName(m){ const s = el("span",{class:"name"}); if(isElder(m)){ s.innerHTML = CROWN; s.append(shownName(m)); } else s.textContent = m.name; return s; }
+  function fatherPicker(m){
+    const i = branchOf(m);
+    const sel = el("select",{class:"branch"+(i<0?" none":""),style:i>=0?bc(i):null,"aria-label":"ابن مين؟ "+m.name,title:"ابن مين؟"});
+    sel.append(el("option",{value:""},"بدون فرع"), ...ELDERS.map(e=>el("option",{value:e},"ابن "+e)));
+    sel.value = m.father && ELDERS.includes(m.father) ? m.father : "";
+    sel.disabled = !state.canWrite;
+    sel.addEventListener("change",()=>{ write(()=>db.doc("members/"+m.id).update({father:sel.value}), sel.value?`${m.name} صار ابن ${sel.value}`:"انشال من الفرع"); rememberFather(m.name, sel.value); });
+    return sel;
+  }
+  // group a column's members: each branch (uncle first, then his sons), then the rest
+  function grouped(list){
+    const out = [];
+    ELDERS.forEach((e,i)=>{
+      const g = list.filter(m=>branchOf(m)===i).sort((a,b)=>(isElder(b)-isElder(a)) || (a.name||"").localeCompare(b.name||"","ar"));
+      if(g.length) out.push({i, label:"فرع "+e, rows:g});
+    });
+    const rest = list.filter(m=>branchOf(m)<0).sort((a,b)=>(a.name||"").localeCompare(b.name||"","ar"));
+    if(rest.length) out.push({i:-1, label: out.length ? "غيرهم" : "", rows:rest});
+    return out;
+  }
+  function renderBranches(members, share){
+    const box = $("branches"); box.replaceChildren();
+    ELDERS.forEach((e,i)=>{
+      const fam = members.filter(m=>branchOf(m)===i);
+      const elder = fam.find(isElder), kids = fam.filter(m=>!isElder(m));
+      const paidN = fam.filter(m=>m.paid).length, sum = fam.filter(m=>m.paid).reduce((s,m)=>s+(+m.amount||0),0);
+      const name = el("div",{class:"bname"}); name.innerHTML = CROWN; name.append("العم "+e);
+      const card = el("div",{class:"bcard",style:bc(i)}, name);
+      if(fam.length){
+        card.append(el("div",{class:"bstat num"}, `${kids.length ? "عياله: "+kids.length+" · " : ""}قطّوا ${paidN} من ${fam.length}`),
+          el("div",{class:"bsum num"}, fmt(sum)+" ريال"));
+        const bar = el("div",{class:"bbar"}, el("i",{style:`width:${Math.round(paidN/fam.length*100)}%`})); card.append(bar);
+        if(kids.length) card.append(el("div",{class:"kids"}, ...kids.map(k=>el("span",{class:"kid"+(k.paid?" paid":"")},k.name))));
+      } else card.append(el("div",{class:"bstat"},"ما انضاف للحين"));
+      if(!elder){
+        const add = el("button",{class:"btn sm",type:"button",onclick:()=>addMember(e)},"أضف العم "+e);
+        add.disabled = !state.canWrite; card.append(add);
+      }
+      box.append(card);
+    });
+  }
+
   const state = {members:[],needs:[],expenses:[],notes:[],settings:{},options:{},canWrite:true,canDelete:true,isAdmin:true,shared:false,requests:[],roles:[],owner:null,me:null,needFilter:"needed"};
   let db = null;
   const $ = id => document.getElementById(id);
@@ -634,7 +718,9 @@ footer{padding-block:0 40px}
     $("paidCount").textContent = paid.length; $("unpaidCount").textContent = unpaid.length;
     const ul = $("unpaidList"), pl = $("paidList"); ul.replaceChildren(); pl.replaceChildren();
     if(!unpaid.length) ul.append(el("li",{class:"empty"}, members.length ? "الكل قطّ، الله يعطيكم العافية" : "أضف أسماء أفراد المخيم من فوق"));
-    for(const m of unpaid){
+    for(const g of grouped(unpaid)){
+      if(g.label) ul.append(el("li",{class:"grp"+(g.i<0?" others":""),style:g.i>=0?bc(g.i):null},g.label));
+      for(const m of g.rows){
       const amt = el("input",{class:"field sm num",type:"number",min:"0",inputmode:"numeric","aria-label":"مبلغ القطة لـ "+m.name, value: share||""});
       amt.style.width="90px"; amt.style.flex="0 0 90px";
       const payBtn = el("button",{class:"btn sm primary",type:"button",onclick:()=>{
@@ -642,15 +728,22 @@ footer{padding-block:0 40px}
         write(()=>db.doc("members/"+m.id).update({paid:true,amount:v,paidAt:Date.now()}), `${m.name} قطّ ${fmt(v)} ريال`);
       }},"قطّ");
       payBtn.disabled = amt.disabled = !state.canWrite;
-      ul.append(el("li",{class:"item unpaid"+fresh("u"+m.id)}, el("span",{class:"name"},m.name), el("span",{class:"pay-inline"},amt,payBtn), state.canDelete?delBtn(()=>write(()=>db.doc("members/"+m.id).delete(),"انحذف")):null));
+      const cls = isElder(m) ? " elder" : (branchOf(m)>=0 ? " kid" : "");
+      ul.append(el("li",{class:"item unpaid"+cls+fresh("u"+m.id),style:branchOf(m)>=0?bc(branchOf(m)):null}, crownName(m), isElder(m)?null:fatherPicker(m), el("span",{class:"pay-inline"},amt,payBtn), state.canDelete?delBtn(()=>write(()=>db.doc("members/"+m.id).delete(),"انحذف")):null));
+      }
     }
     if(!paid.length) pl.append(el("li",{class:"empty"},"ما أحد قطّ للحين"));
-    for(const m of paid){
+    for(const g of grouped(paid)){
+      if(g.label) pl.append(el("li",{class:"grp"+(g.i<0?" others":""),style:g.i>=0?bc(g.i):null},g.label));
+      for(const m of g.rows){
       const undo = el("button",{class:"btn sm",type:"button",onclick:()=>write(()=>db.doc("members/"+m.id).update({paid:false,amount:0,paidAt:null}),"تم التراجع")},"تراجع");
       undo.disabled = !state.canWrite;
-      pl.append(el("li",{class:"item paid"+fresh("p"+m.id)}, el("span",{class:"name"},m.name),
+      const cls = isElder(m) ? " elder" : (branchOf(m)>=0 ? " kid" : "");
+      pl.append(el("li",{class:"item paid"+cls+fresh("p"+m.id),style:branchOf(m)>=0?bc(branchOf(m)):null}, crownName(m), isElder(m)?null:fatherPicker(m),
         el("span",{class:"meta num"}, fmt(m.amount)+" ريال" + (m.paidAt? " · "+dateStr(m.paidAt):"")), undo));
+      }
     }
+    renderBranches(members, share);
 
     // needs
     const all = state.needs, doneN = all.filter(n=>n.status==="done").length;
@@ -744,7 +837,7 @@ footer{padding-block:0 40px}
   function saveOptions(mutate){
     if(!db || !state.canWrite) return;
     optChain = optChain.then(async()=>{
-      const cur = {people:[...(state.options.people||[])], needs:[...(state.options.needs||[])], expItems:[...(state.options.expItems||[])]};
+      const cur = {people:[...(state.options.people||[])], needs:[...(state.options.needs||[])], expItems:[...(state.options.expItems||[])], fathers:{...(state.options.fathers||{})}};
       if(!mutate(cur)) return;
       state.options = cur; render();
       try { await db.doc("config/options").set(cur); } catch(e){}
@@ -763,10 +856,15 @@ footer{padding-block:0 40px}
   function forget(key, name){
     saveOptions(cur=>{ const before=cur[key].length; cur[key]=cur[key].filter(x=>(key==="needs"?x.name:x)!==name); return cur[key].length!==before; });
   }
-  function addMember(name){
-    if(state.members.some(m=>m.name===name)){ toast("الاسم موجود"); return; }
-    write(()=>db.collection("members").add({name,paid:false,amount:0,createdAt:Date.now()}),"انضاف "+name);
-    remember("people",name);
+  function rememberFather(name, father){
+    saveOptions(cur=>{ if((cur.fathers[name]||"")===(father||"")) return false; if(father) cur.fathers[name]=father; else delete cur.fathers[name]; return true; });
+  }
+  function addMember(name, father){
+    if(state.members.some(m=>m.name===name || (elderOf(name)>=0 && elderOf(m.name)===elderOf(name)))){ toast("الاسم موجود"); return; }
+    if(elderOf(name)>=0) father = "";
+    else if(father===undefined) father = (state.options.fathers||{})[name] || "";
+    write(()=>db.collection("members").add({name,father:father||"",paid:false,amount:0,createdAt:Date.now()}),"انضاف "+(elderOf(name)>=0?"العم "+ELDERS[elderOf(name)]:name)+(father?" (ابن "+father+")":""));
+    remember("people",name); if(father) rememberFather(name, father);
   }
   function addNeed(name,qty,cat){
     if(state.needs.some(n=>n.name===name && n.status!=="done")){ toast("موجود في الناقص"); return; }
@@ -802,7 +900,9 @@ footer{padding-block:0 40px}
   /* ---------- forms ---------- */
   const cs=$("needCat"); CATS.forEach(c=>cs.append(el("option",{value:c},c)));
   $("addMember").addEventListener("submit",e=>{ e.preventDefault(); const name=$("memberName").value.trim(); if(!name) return;
-    addMember(name); $("memberName").value=""; $("memberName").focus(); });
+    addMember(name, $("memberFather").value); $("memberName").value=""; $("memberFather").value=""; $("memberName").focus(); });
+  $("memberFather").append(el("option",{value:""},"بدون فرع"), ...ELDERS.map(e=>el("option",{value:e},"ابن "+e)));
+  $("memberName").addEventListener("input",()=>{ const n=$("memberName").value.trim(); const f=(state.options.fathers||{})[n]; if(f) $("memberFather").value=f; $("memberFather").disabled = elderOf(n)>=0; });
   $("addNeed").addEventListener("submit",e=>{ e.preventDefault(); const name=$("needName").value.trim(); if(!name) return;
     addNeed(name,$("needQty").value.trim(),cs.value); $("needName").value=""; $("needQty").value=""; $("needName").focus(); });
   $("needName").addEventListener("input",()=>{ const o=(state.options.needs||[]).find(x=>x.name===$("needName").value.trim()); if(o){ if(!$("needQty").value && o.qty) $("needQty").value=o.qty; if(CATS.includes(o.cat)) cs.value=o.cat; } });
@@ -824,7 +924,7 @@ footer{padding-block:0 40px}
   $("season").addEventListener("change",()=>saveSetting("season", $("season").value.trim()));
 
   $("copyReminder").addEventListener("click",()=>{
-    const unpaid = state.members.filter(m=>!m.paid).map(m=>m.name);
+    const unpaid = grouped(state.members.filter(m=>!m.paid)).flatMap(g=>g.rows).map(m=> isElder(m) ? shownName(m) : m.name + (m.father && ELDERS.includes(m.father) ? ` (ابن ${m.father})` : ""));
     const share = +state.settings.share||0;
     const txt = unpaid.length
       ? `السلام عليكم يا عيال 🔥\nتذكير بقطة مخيم آل ناشي${share?` (${fmt(share)} ريال للشخص)`:""}.\nباقي ما قطّوا:\n${unpaid.map(n=>"• "+n).join("\n")}\nالله يجزاكم خير 🌙`

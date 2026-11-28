@@ -195,6 +195,94 @@ section[data-view]:not([hidden]){animation:rise .3s var(--ease-out)}
 .opt:hover{border-color:var(--accent)}
 .tabs a .count{transition:background-color .2s,color .2s}
 .tabs a[aria-current="page"] .count{background:var(--ember-soft);color:var(--ember)}
+
+/* --- Odometer: digits roll vertically --- */
+.odo{display:inline-flex;direction:ltr;unicode-bidi:isolate}
+.odo-c{display:inline-block;height:1.2em;line-height:1.2em;overflow:hidden;vertical-align:bottom}
+.odo-s{display:flex;flex-direction:column;transition:transform .7s var(--ease-spring)}
+.odo-s span{height:1.2em;line-height:1.2em;text-align:center}
+.odo.instant .odo-s{transition:none}
+
+/* --- Tide progress: liquid fill for the qatta --- */
+.tile.main{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+.tile.main .txt{min-width:0}
+.tide{width:68px;height:68px;flex:none;overflow:visible}
+.tide-ring{fill:var(--sunk);stroke:var(--line);stroke-width:1.5}
+.tide-level{transition:transform 1.1s var(--ease-spring)}
+.tide-wave{fill:var(--accent);animation:tideRoll 2.4s linear infinite}
+.tide-wave.back{fill:var(--ember);opacity:.45;animation-duration:3.6s;animation-direction:reverse}
+.tide-pct{font:700 14px var(--body);fill:var(--fg);paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
+@keyframes tideRoll{from{transform:translateX(0)}to{transform:translateX(-64px)}}
+
+/* --- Stretchy tab indicator --- */
+.tabs{position:relative}
+.tabs a[aria-current="page"]{border-bottom-color:transparent}
+.tab-ind{position:absolute;bottom:0;left:0;height:3px;width:0;border-radius:99px;background:var(--ember);pointer-events:none;
+  transition:left .22s var(--ease-spring),width .22s var(--ease-spring)}
+.tab-ind.stretch{transition:left .16s ease-out,width .16s ease-out}
+
+/* --- Checklist: box fills, tick draws, text strikes --- */
+.check{appearance:none;-webkit-appearance:none;width:22px;height:22px;border:2px solid var(--line);border-radius:7px;background:var(--surface) no-repeat center/14px;display:grid;place-items:center;transition:background-color .2s,border-color .2s}
+.check:hover:not(:disabled){border-color:var(--ok)}
+.check:checked{background-color:var(--ok);border-color:var(--ok);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+.check:checked{animation:none}
+.item.just-done .check{animation:pop .34s var(--ease-spring)}
+.item.done .name{text-decoration:none;background:linear-gradient(currentColor,currentColor) no-repeat right 55%/100% 1.5px}
+.item.just-done .name{animation:strike .45s .08s var(--ease-out) backwards}
+.item.done{opacity:.75}
+@keyframes strike{from{background-size:0% 1.5px}to{background-size:100% 1.5px}}
+
+/* --- Paper plane: copy reminder --- */
+.plane-btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:8px}
+.plane-btn svg{width:17px;height:17px;flex:none;transform:scaleX(-1)}
+.plane-btn.sent{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.plane-btn.sent svg{animation:fly .9s var(--ease-out) forwards}
+.plane-btn.sent .plane-lbl{animation:rise .3s var(--ease-out)}
+@keyframes fly{0%{transform:scaleX(-1) translate(0,0) rotate(0)}25%{transform:scaleX(-1) translate(-4px,2px) rotate(8deg)}100%{transform:scaleX(-1) translate(70px,-34px) rotate(-18deg);opacity:0}}
+
+/* --- Download ring: backup button --- */
+.dl-btn{position:relative;overflow:hidden;transition:width .35s var(--ease-spring),border-radius .35s,background-color .25s,color .2s,transform .14s}
+.dl-btn .dl-ring,.dl-btn .dl-check{position:absolute;inset:0;margin:auto;opacity:0;pointer-events:none}
+.dl-btn .dl-ring{width:22px;height:22px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--accent);transition:opacity .15s}
+.dl-btn .dl-check{width:20px;height:20px;transform:scale(.4);transition:opacity .15s,transform .35s var(--ease-spring)}
+.dl-btn.loading,.dl-btn.done{border-radius:99px;padding-inline:0}
+.dl-btn.loading .dl-lbl,.dl-btn.done .dl-lbl{opacity:0}
+.dl-btn.loading .dl-ring{opacity:1;animation:spin .7s linear infinite}
+.dl-btn.done{background:var(--ok);border-color:var(--ok);color:#FFFFFF}
+.dl-btn.done .dl-check{opacity:1;transform:none}
+.dl-lbl{transition:opacity .15s}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* --- Stretch toggle: theme switch --- */
+.theme-btn{padding:4px 12px 4px 5px}
+.sw{position:relative;width:46px;height:24px;border-radius:99px;background:color-mix(in srgb,var(--band-fg) 18%,transparent);flex:none}
+.sw-knob{position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:99px;background:var(--ember);display:grid;place-items:center;color:#FFFFFF;
+  transition:inset-inline-start .32s var(--ease-spring)}
+.sw-knob svg{width:12px;height:12px}
+:root[data-sw="dark"] .sw-knob{inset-inline-start:25px}
+.sw-knob.stretch{animation:knobStretch .32s ease-in-out}
+@keyframes knobStretch{0%{width:18px}45%{width:30px}100%{width:18px}}
+:root[data-sw="light"] .sw-knob.stretch{animation-name:knobStretchBack}
+@keyframes knobStretchBack{0%{width:18px;margin-inline-start:0}45%{width:30px;margin-inline-start:-12px}100%{width:18px;margin-inline-start:0}}
+
+/* --- Bookmark pop: pinning a note --- */
+.pin-btn{display:inline-grid;place-items:center;width:30px;height:28px;padding:0}
+.pin-btn svg{width:17px;height:17px}
+.pin-btn.on{color:var(--ember)}
+.pin-btn.on svg{fill:currentColor}
+.note.just-pinned .pin-btn svg{animation:pop .4s var(--ease-spring)}
+
+/* --- Ripple on primary buttons --- */
+.btn.primary{position:relative;overflow:hidden}
+.ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.3;transform:scale(0);pointer-events:none;animation:ripple .6s var(--ease-out) forwards}
+@keyframes ripple{to{transform:scale(4);opacity:0}}
+
+/* --- Jelly logo: tap to hop --- */
+.logo{cursor:pointer;transform-origin:50% 100%}
+.logo.jelly{animation:jelly .85s var(--ease-out)}
+@keyframes jelly{0%{transform:none}15%{transform:scale(1.1,.88)}40%{transform:translateY(-16px) scale(.94,1.07) rotate(-5deg)}62%{transform:translateY(0) scale(1.14,.84) rotate(2deg)}78%{transform:scale(.97,1.04)}100%{transform:none}}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .backup{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .gate{position:fixed;inset:0;z-index:30;background:color-mix(in srgb,var(--bg) 92%,transparent);display:grid;place-items:center;padding:16px}
@@ -210,8 +298,8 @@ footer{padding-block:0 40px}
 <header class="hero">
   <canvas id="stars" aria-hidden="true"></canvas>
   <button class="theme-btn" id="themeBtn" type="button" aria-label="تبديل الوضع الليلي والنهاري">
-    <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
     <span id="themeLabel">الوضع الليلي</span>
+    <span class="sw" aria-hidden="true"><span class="sw-knob" id="swKnob"><svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></svg></span></span>
   </button>
   <div class="wrap">
     <img class="logo" src="logo.png" alt="شعار مخيم آل ناشي" width="520" height="476">
@@ -228,10 +316,22 @@ footer{padding-block:0 40px}
 <div class="wrap">
   <div class="summary" aria-label="الملخص">
     <div class="tile main">
-      <div class="lbl">المجموع من القطة</div>
-      <div class="val num"><span id="sumCollected">0</span><small>ريال</small></div>
-      <div class="bar"><i id="sumBar" style="width:0%"></i></div>
-      <div class="hint num" id="sumTarget">الهدف: —</div>
+      <div class="txt">
+        <div class="lbl">المجموع من القطة</div>
+        <div class="val num"><span id="sumCollected">0</span><small>ريال</small></div>
+        <div class="hint num" id="sumTarget">الهدف: —</div>
+      </div>
+      <svg class="tide" viewBox="0 0 64 64" role="img" aria-labelledby="tidePct">
+        <defs><clipPath id="tideClip"><circle cx="32" cy="32" r="28.5"/></clipPath></defs>
+        <circle class="tide-ring" cx="32" cy="32" r="30"/>
+        <g clip-path="url(#tideClip)">
+          <g class="tide-level" id="tideLevel" style="transform:translateY(64px)">
+            <path class="tide-wave back" d="M0 4 Q8 0 16 4 T32 4 T48 4 T64 4 T80 4 T96 4 T112 4 T128 4 V80 H0 Z"/>
+            <path class="tide-wave" d="M0 4 Q8 8 16 4 T32 4 T48 4 T64 4 T80 4 T96 4 T112 4 T128 4 V80 H0 Z"/>
+          </g>
+        </g>
+        <text class="tide-pct num" id="tidePct" x="32" y="37" text-anchor="middle">0%</text>
+      </svg>
     </div>
     <div class="tile">
       <div class="lbl">قطّوا</div>
@@ -252,6 +352,7 @@ footer{padding-block:0 40px}
     <a href="#needs" data-tab="needs">الاحتياجات<span class="count num" id="cNeeds">0</span></a>
     <a href="#expenses" data-tab="expenses">المصاريف<span class="count num" id="cExp">0</span></a>
     <a href="#notes" data-tab="notes">الإعلانات<span class="count num" id="cNotes">0</span></a>
+    <span class="tab-ind" id="tabInd" aria-hidden="true"></span>
   </nav>
 
   <main>
@@ -270,7 +371,7 @@ footer{padding-block:0 40px}
       <div class="panel">
         <div class="panel-h">
           <h2>أفراد المخيم</h2>
-          <button class="btn" id="copyReminder" type="button">نسخ تذكير لمن ما قطّ</button>
+          <button class="btn plane-btn" id="copyReminder" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg><span class="plane-lbl">نسخ تذكير لمن ما قطّ</span></button>
         </div>
         <form id="addMember" class="row" autocomplete="off">
           <input id="memberName" class="field" type="text" placeholder="اسم الشخص" required maxlength="60" list="dlPeople">
@@ -363,7 +464,7 @@ footer{padding-block:0 40px}
     <div class="panel-h"><h2>النسخ الاحتياطي</h2></div>
     <p class="hint" style="margin:0 0 12px" id="backupHint">البيانات محفوظة في هذا المتصفح على هذا الجهاز. نزّل نسخة احتياطية بين فترة وفترة، وتقدر تسترجعها على أي جهاز ثاني.</p>
     <div class="backup">
-      <button class="btn" type="button" id="exportBtn">تنزيل نسخة احتياطية</button>
+      <button class="btn dl-btn" type="button" id="exportBtn"><span class="dl-lbl">تنزيل نسخة احتياطية</span><span class="dl-ring" aria-hidden="true"></span><svg class="dl-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
       <label class="btn" for="importFile" id="importLabel">استرجاع نسخة</label>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
       <button class="btn danger" type="button" id="importConfirm" hidden>تأكيد الاسترجاع (يستبدل البيانات الحالية)</button>
@@ -460,6 +561,35 @@ footer{padding-block:0 40px}
     st.raf = requestAnimationFrame(step);
   }
 
+  // one-shot classes for a state that just changed (after first load)
+  function recent(key, cls){
+    if(!seen.has(key)){ seen.add(key); if(booted) bornAt.set(key, performance.now()); }
+    const t = bornAt.get(key); return t && performance.now()-t < 450 ? cls : "";
+  }
+  // odometer: each digit is a 0-9 strip that rolls to its value
+  function odo(node, target){
+    const str = fmt(Math.round(target));
+    if(node.dataset.v === str) return;
+    const animate = booted && node.dataset.v !== undefined && !still.matches;
+    node.dataset.v = str; node.setAttribute("aria-label", str);
+    node.classList.add("odo");
+    const box = node.closest(".val");
+    if(animate && box){ box.classList.remove("bump"); void box.offsetWidth; box.classList.add("bump"); }
+    const chars = [...str];
+    const same = node.childElementCount===chars.length && [...node.children].every((c,i)=>(c.dataset.d!==undefined)===/\d/.test(chars[i]));
+    if(!same){
+      node.replaceChildren(...chars.map(ch=>{
+        if(!/\d/.test(ch)) return el("span",{"aria-hidden":"true"},ch);
+        const strip = el("span",{class:"odo-s"}, ...Array.from({length:10},(_,i)=>el("span",null,String(i))));
+        const c = el("span",{class:"odo-c","aria-hidden":"true"},strip); c.dataset.d = "0"; return c;
+      }));
+      if(!animate) node.classList.add("instant");
+      void node.offsetWidth;
+    }
+    [...node.children].forEach((c,i)=>{ if(c.dataset.d===undefined) return; c.dataset.d = chars[i]; c.firstChild.style.transform = `translateY(-${(+chars[i])*10}%)`; });
+    if(!animate) requestAnimationFrame(()=>node.classList.remove("instant"));
+  }
+
   function renderMain(){
     const share = +state.settings.share || 0;
     const members = [...state.members].sort((a,b)=>(a.name||"").localeCompare(b.name||"","ar"));
@@ -467,14 +597,16 @@ footer{padding-block:0 40px}
     const collected = paid.reduce((s,m)=>s+(+m.amount||0),0);
     const spent = state.expenses.reduce((s,x)=>s+(+x.amount||0),0);
     const target = share*members.length;
-    countTo($("sumCollected"), collected);
-    $("sumPaid").textContent = paid.length;
+    odo($("sumCollected"), collected);
+    odo($("sumPaid"), paid.length);
     $("sumOf").textContent = "من " + members.length;
-    countTo($("sumSpent"), spent);
-    countTo($("sumLeft"), collected-spent);
+    odo($("sumSpent"), spent);
+    odo($("sumLeft"), collected-spent);
     $("sumLeftWrap").classList.toggle("neg", collected-spent<0);
     $("sumTarget").textContent = target ? `الهدف: ${fmt(target)} ريال` : "حدد مبلغ القطة لحساب الهدف";
-    $("sumBar").style.width = target ? Math.min(100, collected/target*100)+"%" : "0%";
+    const pct = target ? Math.min(100, Math.round(collected/target*100)) : 0;
+    $("tideLevel").style.transform = `translateY(${(60 - pct*0.58).toFixed(1)}px)`;
+    $("tidePct").textContent = target ? pct+"%" : "—";
     $("cQatta").textContent = members.length;
     $("cNeeds").textContent = state.needs.filter(n=>n.status!=="done").length;
     $("cExp").textContent = state.expenses.length;
@@ -531,11 +663,11 @@ footer{padding-block:0 40px}
         const done = n.status==="done";
         const cb = el("input",{type:"checkbox",class:"check","aria-label":"تم توفير "+n.name});
         cb.checked = done; cb.disabled = !state.canWrite;
-        cb.addEventListener("change",()=>write(()=>db.doc("needs/"+n.id).update({status:cb.checked?"done":"needed"})));
+        cb.addEventListener("change",()=>write(()=>db.doc("needs/"+n.id).update(cb.checked?{status:"done",doneAt:Date.now()}:{status:"needed"})));
         const br = el("input",{class:"bringer",type:"text",placeholder:"مين بيجيبه؟","aria-label":"مين بيجيب "+n.name,maxlength:"40",list:"dlPeople"});
         br.value = n.bringer||""; br.disabled = !state.canWrite;
         br.addEventListener("change",()=>{ const v=br.value.trim(); if(v!==(n.bringer||"")){ write(()=>db.doc("needs/"+n.id).update({bringer:v}),"انحفظ"); remember("people",v); } });
-        list.append(el("li",{class:"item"+(done?" done":"")+fresh("n"+n.id)}, cb, el("span",{class:"name"},n.name), n.qty?el("span",{class:"pill ember"},n.qty):null, br, state.canWrite?delBtn(()=>write(()=>db.doc("needs/"+n.id).delete(),"انحذف")):null));
+        list.append(el("li",{class:"item"+(done?" done":"")+fresh("n"+n.id)+(done?recent("d"+n.id+":"+(n.doneAt||""), " just-done"):"")}, cb, el("span",{class:"name"},n.name), n.qty?el("span",{class:"pill ember"},n.qty):null, br, state.canWrite?delBtn(()=>write(()=>db.doc("needs/"+n.id).delete(),"انحذف")):null));
       }
       nl.append(list);
     }
@@ -554,9 +686,10 @@ footer{padding-block:0 40px}
     const nt = $("notesList"); nt.replaceChildren();
     if(!notes.length) nt.append(el("div",{class:"empty"},"ما فيه إعلانات. اكتب أول إعلان للعيال."));
     for(const n of notes){
-      const pin = el("button",{class:"btn ghost sm",type:"button",onclick:()=>write(()=>db.doc("notes/"+n.id).update({pinned:!n.pinned}))}, n.pinned?"إلغاء التثبيت":"تثبيت");
+      const pin = el("button",{class:"btn ghost sm pin-btn"+(n.pinned?" on":""),type:"button","aria-label":n.pinned?"إلغاء التثبيت":"تثبيت","aria-pressed":String(!!n.pinned),title:n.pinned?"إلغاء التثبيت":"تثبيت",onclick:()=>write(()=>db.doc("notes/"+n.id).update({pinned:!n.pinned,pinnedAt:Date.now()}))});
+      pin.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>';
       pin.disabled=!state.canWrite;
-      nt.append(el("div",{class:"note"+(n.pinned?" pinned":"")+fresh("t"+n.id)}, el("p",null,n.text),
+      nt.append(el("div",{class:"note"+(n.pinned?" pinned":"")+fresh("t"+n.id)+(n.pinned?recent("pin"+n.id+":"+(n.pinnedAt||""), " just-pinned"):"")}, el("p",null,n.text),
         el("div",{class:"foot"}, el("span",{class:"num"},(n.pinned?"📌 ":"")+dateStr(n.createdAt)), el("span",null,pin, state.canWrite?delBtn(()=>write(()=>db.doc("notes/"+n.id).delete(),"انحذف")):null))));
     }
   }
@@ -569,7 +702,22 @@ footer{padding-block:0 40px}
     const t = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "qatta";
     document.querySelectorAll("[data-view]").forEach(s=>s.hidden = s.dataset.view!==t);
     document.querySelectorAll("[data-tab]").forEach(a=>a.toggleAttribute("aria-current",a.dataset.tab===t) || a.dataset.tab===t && a.setAttribute("aria-current","page"));
+    moveTabInd(t);
   }
+  let indTimer;
+  function moveTabInd(t, instant){
+    const ind = $("tabInd"), a = document.querySelector(`[data-tab="${t}"]`); if(!a) return;
+    const L = a.offsetLeft + 10, W = a.offsetWidth - 20;
+    const curL = parseFloat(ind.style.left)||0, curW = parseFloat(ind.style.width)||0;
+    clearTimeout(indTimer);
+    if(instant || !curW || still.matches){ ind.style.transition="none"; ind.style.left=L+"px"; ind.style.width=W+"px"; void ind.offsetWidth; ind.style.transition=""; return; }
+    // stretch over both tabs, then snap onto the new one
+    const minL = Math.min(L, curL), maxR = Math.max(L+W, curL+curW);
+    ind.classList.add("stretch"); ind.style.left = minL+"px"; ind.style.width = (maxR-minL)+"px";
+    indTimer = setTimeout(()=>{ ind.classList.remove("stretch"); ind.style.left=L+"px"; ind.style.width=W+"px"; }, 170);
+  }
+  addEventListener("resize",()=>moveTabInd(TABS.includes(location.hash.slice(1))?location.hash.slice(1):"qatta", true));
+  document.fonts && document.fonts.ready.then(()=>moveTabInd(TABS.includes(location.hash.slice(1))?location.hash.slice(1):"qatta", true));
   window.addEventListener("hashchange",showTab); showTab();
 
   /* ---------- saved options ---------- */
@@ -666,7 +814,10 @@ footer{padding-block:0 40px}
       : "الحمد لله كل أفراد المخيم قطّوا 👏";
     $("reminderText").value = txt; $("reminderBox").hidden=false;
     const fallback=()=>{ $("reminderText").select(); toast("حدد النص وانسخه"); };
-    try { navigator.clipboard.writeText(txt).then(()=>toast("انسخ التذكير"),fallback); } catch(e){ fallback(); }
+    const btn = $("copyReminder"), lbl = btn.querySelector(".plane-lbl");
+    const fly = ()=>{ btn.classList.remove("sent"); void btn.offsetWidth; btn.classList.add("sent"); lbl.textContent = "انسخ ✓";
+      clearTimeout(btn._t); btn._t = setTimeout(()=>{ btn.classList.remove("sent"); lbl.textContent = "نسخ تذكير لمن ما قطّ"; }, 1700); };
+    try { navigator.clipboard.writeText(txt).then(()=>{ fly(); toast("انسخ التذكير، الصقه في القروب"); },fallback); } catch(e){ fallback(); }
   });
 
   /* ---------- data (stored in this browser) ---------- */
@@ -715,6 +866,13 @@ footer{padding-block:0 40px}
     a.download = "naashi-camp-" + new Date().toISOString().slice(0,10) + ".json";
     document.body.append(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+    const b = $("exportBtn");
+    if(!still.matches && !b.classList.contains("loading")){
+      const w = b.offsetWidth; b.style.width = w+"px"; void b.offsetWidth;
+      b.classList.add("loading"); b.style.width = b.offsetHeight+"px";
+      setTimeout(()=>{ b.classList.replace("loading","done"); }, 750);
+      setTimeout(()=>{ b.classList.remove("done"); b.style.width = w+"px"; setTimeout(()=>{ b.style.width=""; }, 380); }, 1700);
+    }
     toast("نزلت النسخة الاحتياطية");
   });
   let pendingImport = null;
@@ -785,6 +943,19 @@ footer{padding-block:0 40px}
     db.doc("config/options").onSnapshot(s=>{ state.options = s.exists ? {...s.data()} : {}; done("options",s); render(); }, onErr);
   })();
 
+  /* ---------- ripple + jelly logo ---------- */
+  document.addEventListener("pointerdown", e=>{
+    const b = e.target.closest(".btn.primary"); if(!b || b.disabled || still.matches) return;
+    const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height);
+    const rp = document.createElement("span"); rp.className = "ripple";
+    rp.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;
+    b.append(rp); rp.addEventListener("animationend", ()=>rp.remove());
+  });
+  document.querySelector(".logo").addEventListener("click", e=>{
+    const l = e.currentTarget; l.classList.remove("jelly"); void l.offsetWidth; l.classList.add("jelly");
+  });
+  document.querySelector(".logo").addEventListener("animationend", e=>e.currentTarget.classList.remove("jelly"));
+
   /* ---------- theme ---------- */
   const SUN='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
   const MOON='<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
@@ -792,7 +963,8 @@ footer{padding-block:0 40px}
   const effective = () => document.documentElement.dataset.theme || (mq.matches ? "dark" : "light");
   function paintThemeBtn(){
     const dark = effective()==="dark";
-    $("themeIcon").innerHTML = dark ? SUN : MOON;
+    $("themeIcon").innerHTML = dark ? MOON : SUN;
+    document.documentElement.dataset.sw = dark ? "dark" : "light";
     $("themeLabel").textContent = dark ? "الوضع النهاري" : "الوضع الليلي";
     if(window.__skyColors) window.__skyColors();
   }
@@ -801,6 +973,7 @@ footer{padding-block:0 40px}
     const next = effective()==="dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem("camp-theme", next); } catch(e){}
+    const k = $("swKnob"); k.classList.remove("stretch"); void k.offsetWidth; k.classList.add("stretch");
     paintThemeBtn();
   });
   mq.addEventListener && mq.addEventListener("change", paintThemeBtn);

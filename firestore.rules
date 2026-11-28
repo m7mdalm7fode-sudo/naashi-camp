@@ -1,0 +1,33 @@
+rules_version = '2';
+
+// قواعد حماية قاعدة بيانات مخيم آل ناشي
+// - ما أحد يقرأ أو يعدل أي شي إلا اللي دخل رمز المخيم الصحيح.
+// - الرمز محفوظ في secret/code (الحقل value) ولا أحد يقدر يقرأه من الموقع.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function joined() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/joined/$(request.auth.uid));
+    }
+
+    // كل جهاز يدخل الرمز الصحيح مرة وحدة
+    match /joined/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.code == get(/databases/$(database)/documents/secret/code).data.value;
+      allow update, delete: if false;
+    }
+
+    // الرمز السري: ما ينقرأ ولا ينكتب من الموقع (تغيره من لوحة Firebase بس)
+    match /secret/{doc} {
+      allow read, write: if false;
+    }
+
+    // بيانات المخيم
+    match /{coll}/{id} {
+      allow read, write: if joined() && coll != 'joined' && coll != 'secret';
+    }
+  }
+}
